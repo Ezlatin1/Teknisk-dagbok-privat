@@ -1,0 +1,137 @@
+#cloud-config
+autoinstall:
+  version: 1
+  locale: "en_US.UTF-8"
+
+  keyboard:
+    layout: se
+
+  identity:
+    hostname: ""
+    username: ""
+    # Skapa lösenordshashen i terminalen med:
+    # openssl passwd -6 "ditt_losenord"
+    password: ""
+
+  ssh:
+    install-server: true
+    allow-pw: false
+    authorized-keys:
+      # Lägg till din publika SSH-nyckel här:
+      - ""
+
+  network:
+    network:
+      version: 2
+      ethernets:
+        enp0s3:
+          dhcp4: false
+          addresses:
+            - "ip-adress/prefix"
+          routes:
+            - to: "0.0.0.0/0"
+              via: "ip-adress-till-gateway"
+          nameservers:
+            addresses:
+              - "ip-adress-till-dns-server-1"
+              - "ip-adress-till-dns-server-2"
+
+  # Partitionering består av tre steg:
+  # 1. Partition: Delar upp disken i separata lagringsområden.
+  # 2. Format: Skapar ett filsystem på en partition så filer kan lagras.
+  # 3. Mount: Kopplar partitionen till en sökväg i Linux-filsystemet.
+  storage:
+    config:
+      - id: disk-0
+        type: disk
+        ptable: gpt
+        match:
+          size: largest
+        wipe: superblock
+        preserve: false
+
+      # EFI-systempartition (1 GB)
+      - id: part-efi
+        type: partition
+        device: disk-0
+        size: 1G
+        flag: boot
+        grub_device: true
+
+      - id: format-efi
+        type: format
+        volume: part-efi
+        fstype: fat32
+
+      - id: mount-efi
+        type: mount
+        path: /boot/efi
+        device: format-efi
+
+      # /boot (1 GB)
+      - id: part-boot
+        type: partition
+        device: disk-0
+        size: 1G
+
+      - id: format-boot
+        type: format
+        volume: part-boot
+        fstype: ext4
+
+      - id: mount-boot
+        type: mount
+        path: /boot
+        device: format-boot
+
+      # /var (10 GB)
+      - id: part-var
+        type: partition
+        device: disk-0
+        size: 10G
+
+      - id: format-var
+        type: format
+        volume: part-var
+        fstype: ext4
+
+      - id: mount-var
+        type: mount
+        path: /var
+        device: format-var
+
+      # /tmp (2 GB)
+      - id: part-tmp
+        type: partition
+        device: disk-0
+        size: 2G
+
+      - id: format-tmp
+        type: format
+        volume: part-tmp
+        fstype: ext4
+
+      - id: mount-tmp
+        type: mount
+        path: /tmp
+        device: format-tmp
+
+      # / (resterande utrymme)
+      - id: part-root
+        type: partition
+        device: disk-0
+        size: -1
+
+      - id: format-root
+        type: format
+        volume: part-root
+        fstype: ext4
+
+      - id: mount-root
+        type: mount
+        path: /
+        device: format-root
+
+  # Paket som installeras under installationen.
+  packages:
+    - nginx

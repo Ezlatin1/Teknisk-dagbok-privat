@@ -1,0 +1,14 @@
+# Installation av Ubuntu via vhd
+
+3 filer:
+- user-data
+- meta-data
+- network-config
+
+Alla filer får inte ha yaml ändelsen i VHD hårddisken.
+
+Under redigering i VS code kan man ha yaml och kalla det autoinstall.
+
+Volymnamn i VHD måste vara:
+CIDATA
+
