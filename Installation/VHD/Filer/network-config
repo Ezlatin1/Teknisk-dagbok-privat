@@ -1,0 +1,13 @@
+version: 2    
+ethernets:  
+  nic0:  
+   match:  
+    name: "en*"  #Allt som börjar med en väljs.  
+   dhcp4: false  
+   addresses:  
+    - (ip adress/subnätmask)  
+   routes:  
+    - to: default  
+      via: (ip adress gateway)    
+   nameservers:  
+    addresses: [DNS server 1, DNS server 2] #1. Ska vara kopplad till Windows server om det finns.  

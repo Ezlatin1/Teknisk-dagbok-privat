@@ -1,0 +1,2 @@
+# Teknisk-dagbok-Privat
+En teknisk dokumentation över det som jag har lärt mig och kommera att lära mig framöver. Här kommer att vara med privata tester, som ligger utanför Chas Academy. Lite mer tester av olika slag.
